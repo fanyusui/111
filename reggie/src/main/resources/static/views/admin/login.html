@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理端登录 · 食光外卖</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <section class="card">
+      <div class="brand">
+        <div class="logo">ADMIN</div>
+        <div class="sub">管理端 · LOGIN</div>
+      </div>
+      <h2 class="title">账号登录</h2>
+      <form id="loginForm">
+        <label class="field">
+          <span>账号</span>
+          <input class="input" name="username" placeholder="请输入账号" autocomplete="off" required>
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input class="input" type="password" name="password" placeholder="请输入密码" required>
+        </label>
+        <button class="btn" type="submit">登 录</button>
+      </form>
+      <p class="hint">
+        演示账号 <code>admin</code> / <code>123456</code><br>
+        <a class="link" href="/">← 返回入口</a>
+      </p>
+    </section>
+  </main>
+  <script src="/js/request.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = { username: fd.get('username'), password: fd.get('password') };
+      try {
+        const res = await request('/admin/login', { method: 'POST', body, side: 'admin' });
+        setToken('admin', res.data.token);
+        localStorage.setItem('admin_info', JSON.stringify(res.data));
+        toast('登录成功', 'ok');
+        setTimeout(() => location.href = '/views/admin/home.html', 600);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

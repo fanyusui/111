@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理端主页 · 食光外卖</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <section class="card" style="max-width:520px">
+      <div class="topbar">
+        <span class="who">当前登录：<b id="who">-</b></span>
+        <a class="link" href="javascript:logout()">退出登录</a>
+      </div>
+      <h2 class="title">管理控制台</h2>
+
+      <div class="section-title">我的信息</div>
+      <div class="info-list" id="info"></div>
+
+      <div class="section-title">修改密码</div>
+      <form id="pwdForm">
+        <label class="field">
+          <span>原密码</span>
+          <input class="input" type="password" name="oldPassword" required>
+        </label>
+        <label class="field">
+          <span>新密码（至少6位）</span>
+          <input class="input" type="password" name="newPassword" required>
+        </label>
+        <button class="btn" type="submit">确认修改</button>
+      </form>
+
+      <div class="section-title">新增员工账号</div>
+      <form id="empForm">
+        <label class="field">
+          <span>登录账号</span>
+          <input class="input" name="username" required>
+        </label>
+        <label class="field">
+          <span>姓名</span>
+          <input class="input" name="name" required>
+        </label>
+        <label class="field">
+          <span>手机号</span>
+          <input class="input" name="phone" placeholder="选填">
+        </label>
+        <label class="field">
+          <span>密码（留空则默认123456）</span>
+          <input class="input" type="password" name="password">
+        </label>
+        <button class="btn ghost" type="submit">创建账号</button>
+      </form>
+    </section>
+  </main>
+  <script src="/js/request.js"></script>
+  <script>
+    async function logout() {
+      try { await request('/admin/logout', { method: 'POST', side: 'admin' }); } catch (_) {}
+      clearToken('admin');
+      location.href = '/views/admin/login.html';
+    }
+
+    async function loadInfo() {
+      try {
+        const res = await request('/admin/info', { side: 'admin' });
+        const d = res.data;
+        document.getElementById('who').textContent = d.name + '（' + d.username + '）';
+        const map = { id: 'ID', username: '账号', name: '姓名', role: '角色', phone: '手机号' };
+        const html = Object.keys(map).map(k =>
+          `<div class="it"><span class="k">${map[k]}</span><span class="v">${d[k] ?? '-'}</span></div>`
+        ).join('');
+        document.getElementById('info').innerHTML = html;
+      } catch (_) {}
+    }
+
+    document.getElementById('pwdForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = { oldPassword: fd.get('oldPassword'), newPassword: fd.get('newPassword') };
+      try {
+        await request('/admin/password', { method: 'PUT', body, side: 'admin' });
+        toast('密码修改成功，请重新登录', 'ok');
+        clearToken('admin');
+        setTimeout(() => location.href = '/views/admin/login.html', 1000);
+      } catch (_) {}
+    });
+
+    document.getElementById('empForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = {
+        username: fd.get('username'),
+        name: fd.get('name'),
+        phone: fd.get('phone') || null,
+        password: fd.get('password') || null,
+        role: 'EMPLOYEE'
+      };
+      try {
+        await request('/admin/employee', { method: 'POST', body, side: 'admin' });
+        toast('账号创建成功', 'ok');
+        e.target.reset();
+      } catch (_) {}
+    });
+
+    if (!getToken('admin')) {
+      location.replace('/views/admin/login.html');
+    } else {
+      loadInfo();
+    }
+  </script>
+</body>
+</html>
