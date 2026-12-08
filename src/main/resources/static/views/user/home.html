@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户端主页 · 食光外卖</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <section class="card" style="max-width:480px">
+      <div class="topbar">
+        <span class="who">欢迎，<b id="who">-</b></span>
+        <a class="link" href="javascript:logout()">退出登录</a>
+      </div>
+      <h2 class="title">我的资料</h2>
+      <div class="info-list" id="info"></div>
+      <p class="hint">
+        这是用户端受保护页面，需携带用户令牌访问。<br>
+        管理端令牌无法访问此页（双密钥隔离）。
+      </p>
+    </section>
+  </main>
+  <script src="/js/request.js"></script>
+  <script>
+    async function logout() {
+      clearToken('user');
+      location.href = '/views/user/login.html';
+    }
+
+    async function loadInfo() {
+      try {
+        const res = await request('/user/info', { side: 'user' });
+        const d = res.data;
+        document.getElementById('who').textContent = d.name || d.phone;
+        const map = { id: 'ID', phone: '手机号', name: '昵称', avatar: '头像' };
+        const html = Object.keys(map).map(k =>
+          `<div class="it"><span class="k">${map[k]}</span><span class="v">${d[k] ?? '-'}</span></div>`
+        ).join('');
+        document.getElementById('info').innerHTML = html;
+      } catch (_) {}
+    }
+
+    if (!getToken('user')) {
+      location.replace('/views/user/login.html');
+    } else {
+      loadInfo();
+    }
+  </script>
+</body>
+</html>
