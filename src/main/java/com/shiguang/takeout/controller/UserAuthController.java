@@ -47,6 +47,8 @@ public class UserAuthController {
         return Result.success(vo.getIsNewUser() ? "欢迎新用户，已自动注册" : "登录成功", vo);
     }
 
+
+
     /**
      * 查当前登录用户
      *

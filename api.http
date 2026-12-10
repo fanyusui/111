@@ -12,9 +12,10 @@
 
 @host = http://localhost:8090
 
-# 登录成功后把返回的 token 粘到这里（很长的一串，以 eyJ 开头）
-@adminToken = 请替换成登录返回的token
-@userToken = 请替换成用户登录返回的token
+
+@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTY4ODU3NzYsImV4cCI6MTc5NzQ5MDU3Nn0.OhZZks6EhZcl3tNSycGSU0IKy1TxAVqYttsYIgaUA_Q
+
+@userToken = eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidHlwZSI6InVzZXIiLCJpYXQiOjE3OTY4ODQ5MjMsImV4cCI6MTc5NzQ4OTcyM30.2zyr-lMMaG-wTwjULZhFLJsVW0rX-3nLwJhITJuRa-w
 
 
 ### 1. 管理端登录 —— 账号密码正确，期望 code=200
@@ -184,3 +185,10 @@ token: {{userToken}}
 # 期望：code=401
 GET {{host}}/user/info
 token: {{adminToken}}
+
+
+
+### 18. 根据ID查询员工信息
+GET {{host}}/admin/employee/2
+token: {{adminToken}}
+

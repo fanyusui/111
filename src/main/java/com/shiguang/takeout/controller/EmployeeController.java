@@ -1,13 +1,11 @@
 package com.shiguang.takeout.controller;
 
+import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.Result;
 import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端账号创建接口
@@ -43,4 +41,22 @@ public class EmployeeController {
         employeeService.save(employee);
         return Result.success("账号创建成功", null);
     }
+
+
+    /**
+     * 根据 ID 查询员工信息
+     *
+     * @param id 员工 ID，从路径 /{id} 取
+     * @return 员工信息（密码已抹掉）
+     */
+    @GetMapping("/employee/{id}")
+    public Result<Employee> getById(@PathVariable Long id) {
+        Employee employee = employeeService.getById(id);
+        if (employee == null) {
+            throw new BusinessException("员工不存在");
+        }
+        return Result.success(employee);
+    }
+
+
 }

@@ -17,6 +17,7 @@ public interface EmployeeMapper {
     /** 按登录账号查（登录的第一步） */
     Employee getByUsername(@Param("username") String username);
 
+
     /** 按 id 查（拿到令牌后查当前登录人信息） */
     Employee getById(@Param("id") Long id);
 
@@ -28,4 +29,5 @@ public interface EmployeeMapper {
 
     /** 统计同名账号数量，用于注册时的账号查重 */
     int countByUsername(@Param("username") String username, @Param("excludeId") Long excludeId);
+
 }
