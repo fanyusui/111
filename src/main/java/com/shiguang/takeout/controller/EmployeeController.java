@@ -2,10 +2,13 @@ package com.shiguang.takeout.controller;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.Result;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 管理端账号创建接口
@@ -53,10 +56,25 @@ public class EmployeeController {
     public Result<Employee> getById(@PathVariable Long id) {
         Employee employee = employeeService.getById(id);
         if (employee == null) {
-            throw new BusinessException("员工不存在");
+            throw new BusinessException(ResultCode.NOT_FOUND);
         }
         return Result.success(employee);
     }
 
+    // 带条件查询列表
+    @GetMapping("/employees")
+    public Result<List<Employee>> listEmployee(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer status) {
+        List<Employee> list = employeeService.listByCondition(name, status);
+        return Result.success(list);
+    }
+
+    // 批量停用
+    @PutMapping("/employees/disable")
+    public Result<Void> batchDisable(@RequestBody List<Long> ids) {
+        employeeService.batchDisable(ids);
+        return Result.success();
+    }
 
 }

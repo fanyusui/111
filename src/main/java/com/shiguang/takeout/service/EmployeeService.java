@@ -13,6 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
+
 /**
  * 管理端账号业务：登录、新增账号、改密码
  */
@@ -70,6 +72,22 @@ public class EmployeeService {
         return e;
     }
 
+    public List<Employee> listByCondition(String name, Integer status) {
+        List<Employee> list = employeeMapper.listByCondition(name, status);
+        if (list != null) {
+            list.forEach(e -> e.setPassword(null));
+        }
+        return list;
+    }
+
+    public void batchDisable(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "停用列表不能为空");
+        }
+        employeeMapper.batchDisable(ids);
+    }
+
+
     /**
      * 新增账号（管理端的「注册」）
      *
@@ -123,4 +141,6 @@ public class EmployeeService {
         update.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         employeeMapper.update(update);
     }
+
+
 }

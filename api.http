@@ -192,3 +192,30 @@ token: {{adminToken}}
 GET {{host}}/admin/employee/2
 token: {{adminToken}}
 
+
+### 正常1：查询存在的员工id
+GET http://localhost:8090/admin/employee/1
+Authorization: Bearer {{adminToken}}
+
+### 正常2：按名字模糊查询
+GET http://localhost:8090/admin/employees?name=王五
+Authorization: Bearer {{adminToken}}
+
+### 正常3：批量停用
+PUT http://localhost:8090/admin/employees/disable
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+[1,2]
+
+### 异常1：查询不存在的id
+GET http://localhost:8090/admin/employee/9999
+Authorization: Bearer {{adminToken}}
+
+### 异常2：批量停用传空数组
+PUT http://localhost:8090/admin/employees/disable
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+[]
+
